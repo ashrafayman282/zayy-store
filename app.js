@@ -89,6 +89,7 @@ $('#checkout').onclick=()=>{if(formState().length)return;
   try{const o=JSON.parse(localStorage.getItem('zayy-orders')||'[]');o.push({no,t:Date.now(),tot,url});localStorage.setItem('zayy-orders',JSON.stringify(o.slice(-20)))}catch(e){}
   if(API){try{fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({no,name,phone:F.phone.value.trim(),contact:getCt(),gov:F.gov.value.trim(),addr:F.addr.value.trim(),pay:getPay(),total:tot,items:cart.map(i=>i.n+' ('+(i.size||'-')+') x'+i.q).join(' | ')})})}catch(e){}}
   window.open(url,'_blank');
+  F.name.value=F.phone.value=F.gov.value=F.addr.value='';document.querySelectorAll('#pay input,#contact input').forEach(i=>i.checked=false);
   cart=[];save();render();syncBtn();openCart(false);
   $('#modalBox').innerHTML=`<div class="thanks"><div class="thanks__icon">✓</div><h3>شكراً ليك يا ${name.split(' ')[0]}!</h3>
    <p>طلبك اتجهز وفتحنالك واتساب. <b>لازم تضغط إرسال</b> هناك عشان الطلب يوصلنا.</p>
@@ -119,7 +120,8 @@ grid.addEventListener('click',e=>{
 modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();openCart(false)}});
 /* متابعة الطلب بالرقم (تظهر لما API يتفعّل) */
-if(API){const t=$('#track');t.hidden=false;
+if(!API){$('#trackNo').disabled=true;$('#trackForm button').disabled=true;$('#trackOut').textContent='قريبًا: المتابعة برقم الطلب هتشتغل هنا قريب. احتفظ برقم طلبك.'}
+if(API){
   $('#trackForm').onsubmit=async e=>{e.preventDefault();let v=$('#trackNo').value.trim().toUpperCase().replace(/^#/,'');if(/^\d+$/.test(v))v='ZY-'+v;const out=$('#trackOut');out.textContent='جاري البحث...';
     try{const r=await (await fetch(API+'?no='+encodeURIComponent(v))).json();out.innerHTML=r&&r.found?`<b>طلب #${v}</b><br>الحالة: <span class="st">${r.status||'قيد المراجعة'}</span>${r.note?'<br>'+r.note:''}`:'مفيش طلب بالرقم ده. اتأكد من الرقم وحاول تاني.'}catch(err){out.textContent='حصلت مشكلة في الاتصال، حاول بعد شوية.'}}}
 /* لوك النهارده */
