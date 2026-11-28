@@ -205,3 +205,4 @@ h2{font-size:clamp(42px,6vw,84px);color:var(--olive)}
 .track form{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;max-width:520px}
 .track input{flex:1;min-width:200px;font:inherit;padding:14px 20px;border-radius:999px;border:0;background:var(--beige);color:var(--ink);direction:ltr;text-align:center}
 .track__out{min-height:40px}.track .st{color:var(--orange);font-weight:800}
+.track input:disabled,.track button:disabled{opacity:.55;cursor:not-allowed}
