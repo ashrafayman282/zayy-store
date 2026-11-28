@@ -36,9 +36,9 @@
   </div>
   <div class="hero__art" id="heroArt">
     <div class="blob b1"></div><div class="blob b2"></div><div class="sun"></div>
-    <div class="hero__card c1" data-depth="30"><svg viewBox="0 0 120 140" data-g="coat" data-c="#4B5A3C"></svg></div>
-    <div class="hero__card c2" data-depth="55"><svg viewBox="0 0 120 140" data-g="dress" data-c="#FF8F3A"></svg></div>
-    <div class="hero__card c3" data-depth="15"><svg viewBox="0 0 120 140" data-g="tee" data-c="#E3D8C5"></svg></div>
+    <div class="hero__card c1" data-depth="30"><img data-hero="coat" alt="جاكيت زيتون"></div>
+    <div class="hero__card c2" data-depth="55"><img data-hero="dress" alt="فستان شمس"></div>
+    <div class="hero__card c3" data-depth="15"><img data-hero="tee" alt="تيشيرت رملي"></div>
     <div class="ring"><svg viewBox="0 0 200 200"><defs><path id="circ" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/></defs><text><textPath href="#circ">صُنع بحب • قطع محدودة • صُنع بحب • قطع محدودة •</textPath></text></svg></div>
   </div>
   <div class="scrollhint">اسحب</div>
@@ -77,28 +77,25 @@
 </section>
 
 <section class="look" id="look">
-  <h2 class="reveal">ركّب <em>لوكك</em></h2>
-  <p class="reveal">اختار اللون وشوف القطعة قدامك</p>
+  <h2 class="reveal">لوك <em>النهارده</em></h2>
+  <p class="reveal">اختار القطعة والمقاس وشوفها كبيرة</p>
   <div class="look__box">
-    <div class="look__stage" id="stage"><svg viewBox="0 0 120 140" id="lookSvg" data-g="coat" data-c="#4B5A3C"></svg></div>
+    <div class="look__stage" id="stage"><img id="lookImg" alt=""><span class="look__price" id="lookPrice"></span></div>
     <div class="look__ctrl">
-      <div class="row" id="gRow">
-        <button class="chip is-on" data-g="coat">جاكيت</button><button class="chip" data-g="dress">فستان</button>
-        <button class="chip" data-g="tee">تيشيرت</button><button class="chip" data-g="hoodie">هودي</button>
-      </div>
-      <div class="swatches" id="swatches">
-        <button style="--c:#4B5A3C" class="is-on" aria-label="زيتي"></button>
-        <button style="--c:#FF8F3A" aria-label="برتقالي"></button>
-        <button style="--c:#E3D8C5" aria-label="بيج"></button>
-        <button style="--c:#2f3826" aria-label="زيتي غامق"></button>
-        <button style="--c:#b9a98c" aria-label="رملي"></button>
-      </div>
-      <button class="btn magnetic" id="lookAdd">ضيف اللوك للسلة</button>
+      <h3 id="lookName" class="look__name"></h3>
+      <div class="thumbs" id="thumbs"></div>
+      <div class="sizes" id="lookSizes"><button>S</button><button class="is-on">M</button><button>L</button><button>XL</button></div>
+      <button class="btn magnetic" id="lookAdd">ضيف للسلة</button>
     </div>
   </div>
 </section>
 </main>
 
+<section class="track" id="track" hidden>
+  <h3>تابع طلبك</h3>
+  <form id="trackForm"><input id="trackNo" placeholder="رقم الطلب، مثال: ZY-1234" autocomplete="off"><button class="btn btn--orange">تابع</button></form>
+  <div class="track__out" id="trackOut"></div>
+</section>
 <footer class="foot" id="contact">
   <div class="foot__big">نتكلم؟</div>
   <a class="btn btn--orange magnetic" id="waLink" href="#" target="_blank" rel="noopener">كلمنا على واتساب</a>
