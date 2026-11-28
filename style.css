@@ -13,9 +13,6 @@ h1,h2,h3,.logo,.loader__logo,.foot__big,.story__big{font-family:'Reem Kufi','Cai
 .loader i:after{content:"";position:absolute;inset:0;background:var(--orange);animation:ld 1s var(--ease) infinite}
 @keyframes ld{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
 .loader.done{transform:translateY(-100%)}
-.cursor{position:fixed;width:18px;height:18px;border-radius:50%;background:var(--orange);mix-blend-mode:multiply;pointer-events:none;z-index:150;transform:translate(-50%,-50%);transition:width .25s,height .25s;display:none}
-.cursor.big{width:64px;height:64px}
-@media (hover:hover) and (pointer:fine){.cursor{display:block}}
 .nav{position:fixed;top:14px;inset-inline:14px;z-index:80;display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 22px;border-radius:999px;background:rgba(227,216,197,.7);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(75,90,60,.18);transition:transform .5s var(--ease)}
 .nav.hide{transform:translateY(-130%)}
 .logo{font-size:30px;font-weight:700;color:var(--olive)}
@@ -154,3 +151,25 @@ h2{font-size:clamp(42px,6vw,84px);color:var(--olive)}
 }
 @media(max-width:480px){.grid{grid-template-columns:1fr 1fr;gap:12px}.card{padding:8px}.card__info{flex-direction:column;align-items:start}.card__info h3{font-size:16px}.add{width:38px;height:38px}.hero h1{font-size:20vw}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+.card__img img,.modal__img img,.item .th img{width:100%;height:100%;object-fit:cover;display:block}
+.card__img{padding:0}.card__img img{transition:transform .8s var(--ease)}.card:hover .card__img img{transform:scale(1.07)}
+.modal__img{padding:0}.modal__img img{min-height:340px}
+.item .th{overflow:hidden}
+.drawer__foot{max-height:62vh;overflow:auto}
+.cform{display:grid;gap:8px}
+.cform input[type=text],.cform input:not([type=radio]),.cform textarea{width:100%;font:inherit;padding:10px 14px;border-radius:14px;border:1.5px solid rgba(75,90,60,.35);background:var(--paper);color:var(--ink);resize:none}
+.cform input:not([type=radio]):focus,.cform textarea:focus{outline:2px solid var(--orange);border-color:transparent}
+.cform .bad{border-color:#c0392b!important}
+.pay{border:0;display:grid;gap:6px}.pay legend{font-weight:700;margin-bottom:4px;color:var(--olive)}
+.pay label{cursor:pointer}.pay label input{position:absolute;opacity:0}
+.pay label span{display:block;padding:10px 14px;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--olive);font-weight:600;transition:.25s}
+.pay label input:checked+span{background:var(--olive);color:var(--beige)}
+.pay label input:focus-visible+span{outline:2px solid var(--orange)}
+.btn:disabled{opacity:.4;cursor:not-allowed;background:var(--olive);color:var(--beige)}
+.btn:disabled:hover{background:var(--olive)}
+
+.contact{grid-template-columns:1fr 1fr}.contact legend{grid-column:1/-1}.contact label span{text-align:center;font-size:14px}
+.drawer{overflow-y:auto}.drawer__list{overflow:visible;flex:none}.drawer__foot{max-height:none;overflow:visible;margin-top:auto}
+.drawer__head{position:sticky;top:0;background:var(--beige);z-index:2}
+.cform textarea{min-height:64px}
