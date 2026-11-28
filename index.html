@@ -13,7 +13,6 @@
 </head>
 <body>
 <div class="loader" id="loader"><span class="loader__logo">زَيّ</span><i></i></div>
-<div class="cursor" id="cursor"></div>
 <div class="grain"></div>
 
 <header class="nav" id="nav">
@@ -111,9 +110,24 @@
   <div class="drawer__head"><h3>سلتك</h3><button id="closeCart" aria-label="إغلاق">✕</button></div>
   <div class="drawer__list" id="cartList"></div>
   <div class="drawer__foot">
+    <form class="cform" id="cform" autocomplete="on" novalidate>
+      <input id="fName" name="name" placeholder="الاسم" autocomplete="name">
+      <input id="fPhone" name="tel" placeholder="رقم الموبايل" inputmode="tel" autocomplete="tel">
+      <fieldset class="pay contact" id="contact"><legend>طريقة التواصل</legend>
+        <label><input type="radio" name="contact" value="مكالمة هاتفية أو واتساب"><span>مكالمة هاتفية</span></label>
+        <label><input type="radio" name="contact" value="واتساب فقط"><span>واتساب فقط</span></label>
+      </fieldset>
+      <input id="fGov" name="gov" placeholder="المحافظة">
+      <textarea id="fAddr" name="addr" rows="2" placeholder="العنوان بالتفصيل" autocomplete="street-address"></textarea>
+      <fieldset class="pay" id="pay"><legend>طريقة الدفع</legend>
+        <label><input type="radio" name="pay" value="الدفع عند الاستلام"><span>دفع عند الاستلام</span></label>
+        <label><input type="radio" name="pay" value="محفظة إلكترونية"><span>محفظة إلكترونية</span></label>
+        <label><input type="radio" name="pay" value="إنستا باي"><span>إنستا باي</span></label>
+      </fieldset>
+    </form>
     <div class="total"><span>الإجمالي</span><b id="cartTotal">0 ج.م</b></div>
-    <button class="btn btn--orange" id="checkout">اطلب على واتساب</button>
-    <small>الدفع عند الاستلام. هنكلمك نأكد العنوان.</small>
+    <button class="btn btn--orange" id="checkout" disabled>اطلب على واتساب</button>
+    <small id="hint">اكتب بياناتك واختار طريقة الدفع عشان الزرار يشتغل.</small>
   </div>
 </aside>
 
@@ -121,6 +135,8 @@
   <div class="modal__box" id="modalBox"></div>
 </div>
 <div class="toast" id="toast"></div>
+<script src="imgdata1.js"></script>
+<script src="imgdata2.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
