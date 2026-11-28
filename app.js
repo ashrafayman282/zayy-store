@@ -1,5 +1,6 @@
 (()=>{
 const WA='201157285930'; // رقم واتساب الطلبات
+const API=''; // رابط قاعدة الطلبات (Google Apps Script) لتفعيل حفظ الطلبات والمتابعة بالرقم
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const fmt=n=>n.toLocaleString('ar-EG')+' ج.م';
 const COLORS={beige:'#E3D8C5',olive:'#4B5A3C',orange:'#FF8F3A',sand:'#b9a98c',dark:'#2f3826',paper:'#efe7d7'};
@@ -84,7 +85,20 @@ $('#checkout').onclick=()=>{if(formState().length)return;
   const items=cart.map((i,x)=>`*${x+1}) ${i.n}*\nالمقاس: ${i.size||'-'}  |  الكمية: ${i.q}\nالسعر: ${n(i.q*i.p)} ج.م`).join('\n\n');
   const tot=cart.reduce((a,i)=>a+i.q*i.p,0),cnt=cart.reduce((a,i)=>a+i.q,0);
   const msg=`🛍️ *طلب جديد من زَيّ*\nرقم الطلب: #${no}\n${L}\n\n${items}\n\n${L}\nعدد القطع: ${cnt}\n*الإجمالي: ${n(tot)} ج.م*\nالدفع: ${getPay()}\n${L}\n\n📍 *بيانات التوصيل*\nالاسم: ${F.name.value.trim()}\nرقم الموبايل: ${F.phone.value.trim()}\nالتواصل: ${getCt()==='واتساب فقط'?'واتساب فقط':'مكالمة هاتفية'}\nالمحافظة: ${F.gov.value.trim()}\nالعنوان: ${F.addr.value.trim()}`;
-  window.open(`https://wa.me/${WA}?text=`+encodeURIComponent(msg),'_blank')};
+  const url=`https://wa.me/${WA}?text=`+encodeURIComponent(msg),name=F.name.value.trim();
+  try{const o=JSON.parse(localStorage.getItem('zayy-orders')||'[]');o.push({no,t:Date.now(),tot,url});localStorage.setItem('zayy-orders',JSON.stringify(o.slice(-20)))}catch(e){}
+  if(API){try{fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({no,name,phone:F.phone.value.trim(),contact:getCt(),gov:F.gov.value.trim(),addr:F.addr.value.trim(),pay:getPay(),total:tot,items:cart.map(i=>i.n+' ('+(i.size||'-')+') x'+i.q).join(' | ')})})}catch(e){}}
+  window.open(url,'_blank');
+  cart=[];save();render();syncBtn();openCart(false);
+  $('#modalBox').innerHTML=`<div class="thanks"><div class="thanks__icon">✓</div><h3>شكراً ليك يا ${name.split(' ')[0]}!</h3>
+   <p>طلبك اتجهز وفتحنالك واتساب. <b>لازم تضغط إرسال</b> هناك عشان الطلب يوصلنا.</p>
+   <div class="thanks__no"><small>رقم طلبك للمتابعة</small><b id="orderNo">#${no}</b></div>
+   <p class="thanks__hint">احتفظ بالرقم ده واكتبه لنا لو عايز تسأل عن طلبك. هنكلمك على رقمك لتأكيد العنوان والتوصيل.</p>
+   <div class="thanks__btns"><a class="btn btn--orange" href="${url}" target="_blank" rel="noopener">افتح واتساب تاني</a><button class="btn btn--ghost" id="copyNo">انسخ الرقم</button></div>
+   <button class="thanks__close" id="mx2">إغلاق</button></div>`;
+  modal.classList.add('on');
+  $('#mx2').onclick=closeModal;
+  $('#copyNo').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText('#'+no):Promise.reject()).then(()=>toast('اتنسخ ✓'),()=>toast('رقم طلبك: #'+no))}};
 $('#waLink').href=`https://wa.me/${WA}?text=`+encodeURIComponent('أهلاً زَيّ، عندي استفسار');
 /* المعاينة السريعة */
 const modal=$('#modal');let size='M';
@@ -104,14 +118,20 @@ grid.addEventListener('click',e=>{
 });
 modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();openCart(false)}});
-/* مُركّب اللوك */
-const ls=$('#lookSvg');let lg='coat',lc='#4B5A3C';
-function lookDraw(){ls.innerHTML=garment(lg,lc);ls.classList.remove('pop');void ls.getBoundingClientRect();ls.classList.add('pop')}
+/* متابعة الطلب بالرقم (تظهر لما API يتفعّل) */
+if(API){const t=$('#track');t.hidden=false;
+  $('#trackForm').onsubmit=async e=>{e.preventDefault();let v=$('#trackNo').value.trim().toUpperCase().replace(/^#/,'');if(/^\d+$/.test(v))v='ZY-'+v;const out=$('#trackOut');out.textContent='جاري البحث...';
+    try{const r=await (await fetch(API+'?no='+encodeURIComponent(v))).json();out.innerHTML=r&&r.found?`<b>طلب #${v}</b><br>الحالة: <span class="st">${r.status||'قيد المراجعة'}</span>${r.note?'<br>'+r.note:''}`:'مفيش طلب بالرقم ده. اتأكد من الرقم وحاول تاني.'}catch(err){out.textContent='حصلت مشكلة في الاتصال، حاول بعد شوية.'}}}
+/* لوك النهارده */
+$$('[data-hero]').forEach(i=>i.src=IMG[i.dataset.hero]);
+const li=$('#lookImg'),thumbs=$('#thumbs');let lk=P[0],lsz='M';
+thumbs.innerHTML=P.map(x=>`<button data-k="${x.id}" aria-label="${x.n}"><img src="${IMG[x.img]}" alt="${x.n}"></button>`).join('');
+function lookDraw(){li.src=IMG[lk.img];li.alt=lk.n;$('#lookName').textContent=lk.n;$('#lookPrice').textContent=fmt(lk.p);
+  $$('#thumbs button').forEach(b=>b.classList.toggle('is-on',b.dataset.k==lk.id));li.classList.remove('pop');void li.offsetWidth;li.classList.add('pop')}
 lookDraw();
-$('#gRow').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;lg=b.dataset.g;$$('#gRow .chip').forEach(z=>z.classList.toggle('is-on',z===b));lookDraw()};
-$('#swatches').onclick=e=>{const b=e.target.closest('button');if(!b)return;lc=getComputedStyle(b).getPropertyValue('--c').trim();$$('#swatches button').forEach(z=>z.classList.toggle('is-on',z===b));lookDraw()};
-const names={coat:'جاكيت',dress:'فستان',tee:'تيشيرت',hoodie:'هودي'},prices={coat:1450,dress:980,tee:390,hoodie:850};
-$('#lookAdd').onclick=()=>addToCart({key:'look-'+lg+lc,n:names[lg]+' لوك مخصص',p:prices[lg],t:lg,bg:'beige',c:lc,size:'M'});
+thumbs.onclick=e=>{const b=e.target.closest('button');if(!b)return;lk=P.find(p=>p.id==b.dataset.k);lookDraw()};
+$('#lookSizes').onclick=e=>{const b=e.target.closest('button');if(!b)return;lsz=b.textContent;$$('#lookSizes button').forEach(z=>z.classList.toggle('is-on',z===b))};
+$('#lookAdd').onclick=()=>addToCart({key:lk.id+'-'+lsz,id:lk.id,img:lk.img,n:lk.n,p:lk.p,t:lk.t,bg:lk.bg,c:lk.c,size:lsz});
 /* ظهور عند التمرير */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
 $$('.reveal').forEach(el=>io.observe(el));
