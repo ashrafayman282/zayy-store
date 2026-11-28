@@ -61,9 +61,11 @@ $('#cartList').addEventListener('click',e=>{const q=e.target.closest('[data-q]')
   if(r)cart.splice(r.dataset.rm,1);save();render()});
 $('#cartBtn').onclick=()=>openCart();$('#closeCart').onclick=()=>openCart(false);overlay.onclick=()=>{openCart(false);closeModal()};
 $('#checkout').onclick=()=>{if(!cart.length)return toast('السلة فاضية');
-  const lines=cart.map(i=>`• ${i.n}${i.size?' (مقاس '+i.size+')':''} × ${i.q} = ${i.q*i.p} ج.م`).join('\n');
-  const tot=cart.reduce((a,i)=>a+i.q*i.p,0);
-  window.open(`https://wa.me/${WA}?text=`+encodeURIComponent(`أهلاً، عايز أطلب من زَيّ:\n${lines}\nالإجمالي: ${tot} ج.م`),'_blank')};
+  const L='━━━━━━━━━━━━━━',n=x=>x.toLocaleString('en-US'),no='ZY-'+Math.floor(1000+Math.random()*9000);
+  const items=cart.map((i,x)=>`*${x+1}) ${i.n}*\nالمقاس: ${i.size||'-'}  |  الكمية: ${i.q}\nالسعر: ${n(i.q*i.p)} ج.م`).join('\n\n');
+  const tot=cart.reduce((a,i)=>a+i.q*i.p,0),cnt=cart.reduce((a,i)=>a+i.q,0);
+  const msg=`🛍️ *طلب جديد من زَيّ*\nرقم الطلب: #${no}\n${L}\n\n${items}\n\n${L}\nعدد القطع: ${cnt}\n*الإجمالي: ${n(tot)} ج.م*\nالدفع: عند الاستلام\n${L}\n\n📍 *بيانات التوصيل (من فضلك كمّلها)*\nالاسم: \nرقم الموبايل: \nالمحافظة: \nالعنوان بالتفصيل: `;
+  window.open(`https://wa.me/${WA}?text=`+encodeURIComponent(msg),'_blank')};
 $('#waLink').href=`https://wa.me/${WA}?text=`+encodeURIComponent('أهلاً زَيّ، عندي استفسار');
 /* المعاينة السريعة */
 const modal=$('#modal');let size='M';
