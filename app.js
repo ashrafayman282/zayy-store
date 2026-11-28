@@ -1,6 +1,6 @@
 (()=>{
 const WA='201157285930'; // رقم واتساب الطلبات
-const API=''; // رابط قاعدة الطلبات (Google Apps Script) لتفعيل حفظ الطلبات والمتابعة بالرقم
+const API='https://script.google.com/macros/s/AKfycbxrPChZ6KYaQfCQPjByRLArpdyay7SrkkhMEZhchQlVuLSmbuiGmqW01CnkS4YGD-vZ/exec'; // رابط قاعدة الطلبات (Google Apps Script) لتفعيل حفظ الطلبات والمتابعة بالرقم
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const fmt=n=>n.toLocaleString('ar-EG')+' ج.م';
 const COLORS={beige:'#E3D8C5',olive:'#4B5A3C',orange:'#FF8F3A',sand:'#b9a98c',dark:'#2f3826',paper:'#efe7d7'};
