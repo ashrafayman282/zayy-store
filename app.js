@@ -18,14 +18,14 @@ function garment(type,c){
   return G[type]||'';
 }
 const P=[
- {id:1,n:'جاكيت زيتون',t:'coat',cat:'women',p:1450,bg:'beige',c:'olive',tag:'جديد',d:'جاكيت طويل بقصّة واسعة وجيوب مخفية. قطن مبطّن خفيف.'},
- {id:2,n:'فستان شمس',t:'dress',cat:'women',p:980,bg:'olive',c:'orange',d:'فستان منسدل بخامة كتان ناعمة. يليق بأي خروجة.'},
- {id:3,n:'تيشيرت رملي',t:'tee',cat:'men',p:390,bg:'olive',c:'beige',d:'قطن ١٠٠٪ بوزن تقيل ومريح. قصّة أوفرسايز.'},
- {id:4,n:'هودي دافي',t:'hoodie',cat:'men',p:850,bg:'beige',c:'olive',tag:'الأكثر طلباً',d:'هودي بخامة ميلتون مبطّنة بالفرو من جوه.'},
- {id:5,n:'بنطلون واسع',t:'pants',cat:'men',p:720,bg:'paper',c:'sand',d:'بنطلون كتان واسع بحزام مرن ومريح طول اليوم.'},
- {id:6,n:'إيشارب خطوط',t:'scarf',cat:'acc',p:260,bg:'olive',c:'orange',d:'إيشارب خفيف بخطوط، بيكمل أي لوك.'},
- {id:7,n:'شنطة توت',t:'bag',cat:'acc',p:540,bg:'beige',c:'dark',tag:'محدود',d:'شنطة قماش سميك بجيب داخلي بسوستة.'},
- {id:8,n:'فستان بيج',t:'dress',cat:'women',p:1100,bg:'olive',c:'beige',d:'فستان ميدي بقصّة A وخامة بتتنفس.'}
+ {id:1,img:'coat',n:'جاكيت زيتون',t:'coat',cat:'women',p:1450,bg:'beige',c:'olive',tag:'جديد',d:'جاكيت طويل بقصّة واسعة وجيوب مخفية. قطن مبطّن خفيف.'},
+ {id:2,img:'dress',n:'فستان شمس',t:'dress',cat:'women',p:980,bg:'olive',c:'orange',d:'فستان منسدل بخامة كتان ناعمة. يليق بأي خروجة.'},
+ {id:3,img:'tee',n:'تيشيرت رملي',t:'tee',cat:'men',p:390,bg:'olive',c:'beige',d:'قطن ١٠٠٪ بوزن تقيل ومريح. قصّة أوفرسايز.'},
+ {id:4,img:'hoodie',n:'هودي دافي',t:'hoodie',cat:'men',p:850,bg:'beige',c:'olive',tag:'الأكثر طلباً',d:'هودي بخامة ميلتون مبطّنة بالفرو من جوه.'},
+ {id:5,img:'pants',n:'بنطلون واسع',t:'pants',cat:'men',p:720,bg:'paper',c:'sand',d:'بنطلون كتان واسع بحزام مرن ومريح طول اليوم.'},
+ {id:6,img:'scarf',n:'إيشارب خطوط',t:'scarf',cat:'acc',p:260,bg:'olive',c:'orange',d:'إيشارب خفيف بخطوط، بيكمل أي لوك.'},
+ {id:7,img:'bag',n:'شنطة توت',t:'bag',cat:'acc',p:540,bg:'beige',c:'dark',tag:'محدود',d:'شنطة قماش سميك بجيب داخلي بسوستة.'},
+ {id:8,img:'dress2',n:'فستان بيج',t:'dress',cat:'women',p:1100,bg:'olive',c:'beige',d:'فستان ميدي بقصّة A وخامة بتتنفس.'}
 ];
 let cart=JSON.parse(localStorage.getItem('zayy-cart')||'[]');
 const save=()=>localStorage.setItem('zayy-cart',JSON.stringify(cart));
@@ -37,7 +37,7 @@ paintSvgs();
 const grid=$('#grid');
 grid.innerHTML=P.map((x,i)=>`<article class="card reveal" data-cat="${x.cat}" data-id="${x.id}" style="--i:${i%4}">
  ${x.tag?`<span class="tag">${x.tag}</span>`:''}
- <div class="card__img" style="background:${col(x.bg)}"><svg viewBox="0 0 120 140">${garment(x.t,col(x.c))}</svg></div>
+ <div class="card__img" style="background:${col(x.bg)}"><img src="${IMG[x.img]}" alt="${x.n}"></div>
  <div class="card__info"><div><h3>${x.n}</h3><small class="price">${fmt(x.p)}</small></div><button class="add" data-add="${x.id}" aria-label="أضف للسلة">+</button></div></article>`).join('');
 /* فلترة */
 $('#filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
@@ -47,24 +47,43 @@ $('#filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(
 const drawer=$('#drawer'),overlay=$('#overlay');
 function openCart(o=true){drawer.classList.toggle('on',o);overlay.classList.toggle('on',o);drawer.setAttribute('aria-hidden',!o)}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2000)}
-function addToCart(item){const k=cart.find(i=>i.key===item.key);k?k.q++:cart.push({...item,q:1});save();render();
+function addToCart(item){const k=cart.find(i=>i.key===item.key);k?k.q++:cart.push({...item,q:1});save();render();syncBtn();
   const b=$('#cartBtn');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');toast('اتضافت للسلة ✓')}
 function render(){
   $('#cartCount').textContent=cart.reduce((a,i)=>a+i.q,0).toLocaleString('ar-EG');
   $('#cartTotal').textContent=fmt(cart.reduce((a,i)=>a+i.q*i.p,0));
-  $('#cartList').innerHTML=cart.length?cart.map((i,x)=>`<div class="item"><div class="th" style="background:${col(i.bg)}"><svg viewBox="0 0 120 140">${garment(i.t,col(i.c))}</svg></div>
+  $('#cartList').innerHTML=cart.length?cart.map((i,x)=>`<div class="item"><div class="th" style="background:${col(i.bg)}">${i.img?`<img src="${IMG[i.img]}" alt="">`:`<svg viewBox="0 0 120 140">${garment(i.t,col(i.c))}</svg>`}</div>
    <div><b>${i.n}</b><small>${i.size?'مقاس '+i.size+' • ':''}${fmt(i.p)}</small><div class="qty"><button data-q="${x}" data-d="1">+</button><span>${i.q.toLocaleString('ar-EG')}</span><button data-q="${x}" data-d="-1">−</button></div></div>
    <button class="rm" data-rm="${x}" aria-label="حذف">✕</button></div>`).join(''):'<div class="empty">السلة فاضية. اختار قطعة تعجبك.</div>';
 }
 $('#cartList').addEventListener('click',e=>{const q=e.target.closest('[data-q]'),r=e.target.closest('[data-rm]');
   if(q){const it=cart[q.dataset.q];it.q+=+q.dataset.d;if(it.q<1)cart.splice(q.dataset.q,1)}
-  if(r)cart.splice(r.dataset.rm,1);save();render()});
+  if(r)cart.splice(r.dataset.rm,1);save();render();syncBtn()});
 $('#cartBtn').onclick=()=>openCart();$('#closeCart').onclick=()=>openCart(false);overlay.onclick=()=>{openCart(false);closeModal()};
-$('#checkout').onclick=()=>{if(!cart.length)return toast('السلة فاضية');
+const F={name:$('#fName'),phone:$('#fPhone'),gov:$('#fGov'),addr:$('#fAddr')};
+const getPay=()=>($('#pay input:checked')||{}).value||'';
+const getCt=()=>($('#contact input:checked')||{}).value||'';
+const phoneOk=v=>/^(\+?20|0)?1[0125]\d{8}$/.test(v.replace(/[\s-]/g,''));
+function formState(){
+  const miss=[];
+  if(F.name.value.trim().length<2)miss.push('الاسم');
+  if(!phoneOk(F.phone.value))miss.push('رقم موبايل صحيح');
+  if(!getCt())miss.push('طريقة التواصل');
+  if(F.gov.value.trim().length<2)miss.push('المحافظة');
+  if(F.addr.value.trim().length<8)miss.push('العنوان بالتفصيل');
+  if(!getPay())miss.push('طريقة الدفع');
+  if(!cart.length)miss.push('منتج في السلة');
+  return miss}
+function syncBtn(){const m=formState();$('#checkout').disabled=m.length>0;
+  $('#hint').textContent=m.length?'ناقص: '+m.join('، '):'تمام، اضغط عشان تبعت الطلب على واتساب.';
+  localStorage.setItem('zayy-form',JSON.stringify({n:F.name.value,p:F.phone.value,g:F.gov.value,a:F.addr.value,pay:getPay(),ct:getCt()}))}
+try{const s=JSON.parse(localStorage.getItem('zayy-form')||'{}');F.name.value=s.n||'';F.phone.value=s.p||'';F.gov.value=s.g||'';F.addr.value=s.a||'';[['#pay input',s.pay],['#contact input',s.ct]].forEach(([q,v])=>{if(v){const r=[...document.querySelectorAll(q)].find(i=>i.value===v);if(r)r.checked=true}})}catch(e){}
+$('#cform').addEventListener('input',syncBtn);$('#cform').addEventListener('change',syncBtn);
+$('#checkout').onclick=()=>{if(formState().length)return;
   const L='━━━━━━━━━━━━━━',n=x=>x.toLocaleString('en-US'),no='ZY-'+Math.floor(1000+Math.random()*9000);
   const items=cart.map((i,x)=>`*${x+1}) ${i.n}*\nالمقاس: ${i.size||'-'}  |  الكمية: ${i.q}\nالسعر: ${n(i.q*i.p)} ج.م`).join('\n\n');
   const tot=cart.reduce((a,i)=>a+i.q*i.p,0),cnt=cart.reduce((a,i)=>a+i.q,0);
-  const msg=`🛍️ *طلب جديد من زَيّ*\nرقم الطلب: #${no}\n${L}\n\n${items}\n\n${L}\nعدد القطع: ${cnt}\n*الإجمالي: ${n(tot)} ج.م*\nالدفع: عند الاستلام\n${L}\n\n📍 *بيانات التوصيل (من فضلك كمّلها)*\nالاسم: \nرقم الموبايل: \nالمحافظة: \nالعنوان بالتفصيل: `;
+  const msg=`🛍️ *طلب جديد من زَيّ*\nرقم الطلب: #${no}\n${L}\n\n${items}\n\n${L}\nعدد القطع: ${cnt}\n*الإجمالي: ${n(tot)} ج.م*\nالدفع: ${getPay()}\n${L}\n\n📍 *بيانات التوصيل*\nالاسم: ${F.name.value.trim()}\nرقم الموبايل: ${F.phone.value.trim()}\nالتواصل: ${getCt()==='واتساب فقط'?'واتساب فقط':'مكالمة هاتفية'}\nالمحافظة: ${F.gov.value.trim()}\nالعنوان: ${F.addr.value.trim()}`;
   window.open(`https://wa.me/${WA}?text=`+encodeURIComponent(msg),'_blank')};
 $('#waLink').href=`https://wa.me/${WA}?text=`+encodeURIComponent('أهلاً زَيّ، عندي استفسار');
 /* المعاينة السريعة */
@@ -72,16 +91,16 @@ const modal=$('#modal');let size='M';
 function closeModal(){modal.classList.remove('on')}
 grid.addEventListener('click',e=>{
   const a=e.target.closest('[data-add]');
-  if(a){const x=P.find(p=>p.id==a.dataset.add);return addToCart({key:x.id+'-M',id:x.id,n:x.n,p:x.p,t:x.t,bg:x.bg,c:x.c,size:'M'})}
+  if(a){const x=P.find(p=>p.id==a.dataset.add);return addToCart({key:x.id+'-M',id:x.id,img:x.img,n:x.n,p:x.p,t:x.t,bg:x.bg,c:x.c,size:'M'})}
   const c=e.target.closest('.card');if(!c)return;const x=P.find(p=>p.id==c.dataset.id);size='M';
-  $('#modalBox').innerHTML=`<div class="modal__img" style="background:${col(x.bg)}"><svg viewBox="0 0 120 140">${garment(x.t,col(x.c))}</svg></div>
+  $('#modalBox').innerHTML=`<div class="modal__img" style="background:${col(x.bg)}"><img src="${IMG[x.img]}" alt="${x.n}"></div>
   <div class="modal__body"><button id="mx" style="justify-self:end;font-size:22px" aria-label="إغلاق">✕</button><h3>${x.n}</h3><b class="price" style="font-size:24px">${fmt(x.p)}</b><p>${x.d}</p>
   <div class="sizes" id="sizes">${['S','M','L','XL'].map(s=>`<button class="${s==='M'?'is-on':''}">${s}</button>`).join('')}</div>
   <button class="btn btn--orange" id="mAdd">ضيف للسلة</button></div>`;
   modal.classList.add('on');
   $('#mx').onclick=closeModal;
   $('#sizes').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;size=b.textContent;$$('#sizes button').forEach(z=>z.classList.toggle('is-on',z===b))};
-  $('#mAdd').onclick=()=>{addToCart({key:x.id+'-'+size,id:x.id,n:x.n,p:x.p,t:x.t,bg:x.bg,c:x.c,size});closeModal()};
+  $('#mAdd').onclick=()=>{addToCart({key:x.id+'-'+size,id:x.id,img:x.img,n:x.n,p:x.p,t:x.t,bg:x.bg,c:x.c,size});closeModal()};
 });
 modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();openCart(false)}});
@@ -101,11 +120,8 @@ const co=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return
   (function f(t){const k=Math.min(1,(t-t0)/1600);e.target.textContent=Math.round(n*(1-Math.pow(1-k,3))).toLocaleString('ar-EG')+(n>100?'+':'');if(k<1)requestAnimationFrame(f)})(t0)}),{threshold:.6});
 $$('[data-n]').forEach(b=>co.observe(b));
 /* مؤشر مخصص + أزرار مغناطيسية + بارالاكس */
-const cur=$('#cursor');
-addEventListener('pointermove',e=>{cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';
-  const hero=$('#heroArt'),r=hero.getBoundingClientRect(),x=(e.clientX-innerWidth/2)/innerWidth,y=(e.clientY-innerHeight/2)/innerHeight;
+addEventListener('pointermove',e=>{const hero=$('#heroArt'),r=hero.getBoundingClientRect(),x=(e.clientX-innerWidth/2)/innerWidth,y=(e.clientY-innerHeight/2)/innerHeight;
   if(r.bottom>0)$$('.hero__card').forEach(c=>{const d=+c.dataset.depth;c.style.translate=`${x*d}px ${y*d}px`})});
-$$('a,button,.card').forEach(el=>{el.addEventListener('pointerenter',()=>cur.classList.add('big'));el.addEventListener('pointerleave',()=>cur.classList.remove('big'))});
 $$('.magnetic').forEach(b=>{b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px,${(e.clientY-r.top-r.height/2)*.35}px)`});b.addEventListener('pointerleave',()=>b.style.transform='')});
 /* ميل ثلاثي الأبعاد للكروت */
 if(matchMedia('(hover:hover)').matches)grid.addEventListener('pointermove',e=>{const c=e.target.closest('.card');if(!c)return;const r=c.getBoundingClientRect();
@@ -117,5 +133,5 @@ let ly=0;addEventListener('scroll',()=>{const y=scrollY;$('#nav').classList.togg
 addEventListener('load',()=>setTimeout(()=>$('#loader').classList.add('done'),700));
 setTimeout(()=>$('#loader').classList.add('done'),2500);
 $$('.hero .reveal').forEach((el,i)=>setTimeout(()=>el.classList.add('in'),900+i*150));
-render();
+render();syncBtn();
 })();
