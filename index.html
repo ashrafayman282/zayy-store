@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>زَيّ | أزياء بتشبهك</title>
-<meta name="description" content="زَيّ: ملابس بتصميم مميز وخامات مريحة. اطلب على واتساب.">
+<title>Double A | أزياء بتشبهك</title>
+<meta name="description" content="Double A: ملابس بتصميم مميز وخامات مريحة. اطلب على واتساب.">
 <meta name="theme-color" content="#E3D8C5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Cairo:wght@300;400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Jost:wght@400;500;600&family=Cairo:wght@300;400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="loader" id="loader"><span class="loader__logo">زَيّ</span><i></i></div>
+<div class="loader" id="loader"><span class="loader__logo"><svg class="mono" viewBox="0 0 44 30" aria-hidden="true"><path d="M2 28 14 3l12 25M6.5 19h15" /><path class="m2" d="M18 28 30 3l12 25M22.5 19h15"/></svg><span class="wm">DOUBLE<b>A</b></span></span><i></i></div>
 <div class="grain"></div>
 
 <header class="nav" id="nav">
-  <a href="#top" class="logo">زَيّ<sup>●</sup></a>
+  <a href="#top" class="logo" aria-label="Double A"><svg class="mono" viewBox="0 0 44 30" aria-hidden="true"><path d="M2 28 14 3l12 25M6.5 19h15" /><path class="m2" d="M18 28 30 3l12 25M22.5 19h15"/></svg><span class="wm">DOUBLE<b>A</b></span></a>
   <nav class="nav__links">
     <a href="#shop">المتجر</a><a href="#story">حكايتنا</a><a href="#look">اللوك</a><a href="#contact">تواصل</a>
   </nav>
@@ -93,13 +93,13 @@
 
 <section class="track" id="track">
   <h3>تابع طلبك</h3>
-  <form id="trackForm"><input id="trackNo" placeholder="رقم الطلب، مثال: ZY-1234" autocomplete="off"><button class="btn btn--orange">تابع</button></form>
+  <form id="trackForm"><input id="trackNo" placeholder="رقم الطلب، مثال: 2611290001" autocomplete="off"><button class="btn btn--orange">تابع</button></form>
   <div class="track__out" id="trackOut"></div>
 </section>
 <footer class="foot" id="contact">
   <div class="foot__big">نتكلم؟</div>
   <a class="btn btn--orange magnetic" id="waLink" href="#" target="_blank" rel="noopener">كلمنا على واتساب</a>
-  <p>© ٢٠٢٦ زَيّ. كل الحقوق محفوظة.</p>
+  <p>© ٢٠٢٦ Double A. كل الحقوق محفوظة.</p>
 </footer>
 
 <div class="overlay" id="overlay"></div>
@@ -121,6 +121,7 @@
         <label><input type="radio" name="pay" value="محفظة إلكترونية"><span>محفظة إلكترونية</span></label>
         <label><input type="radio" name="pay" value="إنستا باي"><span>إنستا باي</span></label>
       </fieldset>
+      <div class="paybox" id="payBox" hidden><small id="payLbl"></small><b dir="ltr">01157285930</b><button type="button" id="payCopy">انسخ الرقم</button><p>حوّل الإجمالي على الرقم ده، وابعت صورة التحويل على واتساب مع رقم طلبك.</p></div>
     </form>
     <div class="total"><span>الإجمالي</span><b id="cartTotal">0 ج.م</b></div>
     <button class="btn btn--orange" id="checkout" disabled>اطلب على واتساب</button>
