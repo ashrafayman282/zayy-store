@@ -80,17 +80,28 @@ function syncBtn(){const m=formState();$('#checkout').disabled=m.length>0;
   localStorage.setItem('zayy-form',JSON.stringify({n:F.name.value,p:F.phone.value,g:F.gov.value,a:F.addr.value,pay:getPay(),ct:getCt()}))}
 try{const s=JSON.parse(localStorage.getItem('zayy-form')||'{}');F.name.value=s.n||'';F.phone.value=s.p||'';F.gov.value=s.g||'';F.addr.value=s.a||'';[['#pay input',s.pay],['#contact input',s.ct]].forEach(([q,v])=>{if(v){const r=[...document.querySelectorAll(q)].find(i=>i.value===v);if(r)r.checked=true}})}catch(e){}
 $('#cform').addEventListener('input',syncBtn);$('#cform').addEventListener('change',syncBtn);
-$('#checkout').onclick=()=>{if(formState().length)return;
-  const L='━━━━━━━━━━━━━━',n=x=>x.toLocaleString('en-US'),no='ZY-'+Math.floor(1000+Math.random()*9000);
+async function nextOrderNo(){
+  const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Africa/Cairo'})),p=x=>String(x).padStart(2,'0');
+  const day=String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate());
+  let seq=1;try{const s=JSON.parse(localStorage.getItem('aa-seq')||'{}');if(s.d===day)seq=s.n+1}catch(e){}
+  if(API){for(let i=0;i<30;i++){try{const r=await (await fetch(API+'?no='+day+String(seq).padStart(4,'0'))).json();if(r&&r.found){seq++;continue}}catch(e){}break}}
+  try{localStorage.setItem('aa-seq',JSON.stringify({d:day,n:seq}))}catch(e){}
+  return day+String(seq).padStart(4,'0')}
+const payBox=$('#payBox');
+function syncPayBox(){const v=getPay();payBox.hidden=!(v==='محفظة إلكترونية'||v==='إنستا باي');$('#payLbl').textContent=v==='إنستا باي'?'إنستا باي':'محفظة إلكترونية'}
+$('#pay').addEventListener('change',syncPayBox);
+$('#payCopy').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText('01157285930'):Promise.reject()).then(()=>toast('اتنسخ ✓'),()=>toast('01157285930'))};
+$('#checkout').onclick=async()=>{if(formState().length)return;$('#checkout').disabled=true;const wnd=window.open('','_blank');
+  const L='━━━━━━━━━━━━━━',n=x=>x.toLocaleString('en-US'),no=await nextOrderNo();
   const items=cart.map((i,x)=>`*${x+1}) ${i.n}*\nالمقاس: ${i.size||'-'}  |  الكمية: ${i.q}\nالسعر: ${n(i.q*i.p)} ج.م`).join('\n\n');
   const tot=cart.reduce((a,i)=>a+i.q*i.p,0),cnt=cart.reduce((a,i)=>a+i.q,0);
-  const msg=`🛍️ *طلب جديد من زَيّ*\nرقم الطلب: #${no}\n${L}\n\n${items}\n\n${L}\nعدد القطع: ${cnt}\n*الإجمالي: ${n(tot)} ج.م*\nالدفع: ${getPay()}\n${L}\n\n📍 *بيانات التوصيل*\nالاسم: ${F.name.value.trim()}\nرقم الموبايل: ${F.phone.value.trim()}\nالتواصل: ${getCt()==='واتساب فقط'?'واتساب فقط':'مكالمة هاتفية'}\nالمحافظة: ${F.gov.value.trim()}\nالعنوان: ${F.addr.value.trim()}`;
+  const msg=`🛍️ *طلب جديد من Double A*\nرقم الطلب: #${no}\n${L}\n\n${items}\n\n${L}\nعدد القطع: ${cnt}\n*الإجمالي: ${n(tot)} ج.م*\nالدفع: ${getPay()}${/محفظ|إنستا/.test(getPay())?' (التحويل على 01157285930، هبعت صورة التحويل)':''}\n${L}\n\n📍 *بيانات التوصيل*\nالاسم: ${F.name.value.trim()}\nرقم الموبايل: ${F.phone.value.trim()}\nالتواصل: ${getCt()==='واتساب فقط'?'واتساب فقط':'مكالمة هاتفية'}\nالمحافظة: ${F.gov.value.trim()}\nالعنوان: ${F.addr.value.trim()}`;
   const url=`https://wa.me/${WA}?text=`+encodeURIComponent(msg),name=F.name.value.trim();
   try{const o=JSON.parse(localStorage.getItem('zayy-orders')||'[]');o.push({no,t:Date.now(),tot,url});localStorage.setItem('zayy-orders',JSON.stringify(o.slice(-20)))}catch(e){}
   if(API){try{fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({no,name,phone:F.phone.value.trim(),contact:getCt(),gov:F.gov.value.trim(),addr:F.addr.value.trim(),pay:getPay(),total:tot,items:cart.map(i=>i.n+' ('+(i.size||'-')+') x'+i.q).join(' | ')})})}catch(e){}}
-  window.open(url,'_blank');
+  if(wnd)wnd.location.href=url;else window.open(url,'_blank');
   F.name.value=F.phone.value=F.gov.value=F.addr.value='';document.querySelectorAll('#pay input,#contact input').forEach(i=>i.checked=false);
-  cart=[];save();render();syncBtn();openCart(false);
+  cart=[];save();render();syncBtn();syncPayBox();openCart(false);
   $('#modalBox').innerHTML=`<div class="thanks"><div class="thanks__icon">✓</div><h3>شكراً ليك يا ${name.split(' ')[0]}!</h3>
    <p>طلبك اتجهز وفتحنالك واتساب. <b>لازم تضغط إرسال</b> هناك عشان الطلب يوصلنا.</p>
    <div class="thanks__no"><small>رقم طلبك للمتابعة</small><b id="orderNo">#${no}</b></div>
@@ -100,7 +111,7 @@ $('#checkout').onclick=()=>{if(formState().length)return;
   modal.classList.add('on');
   $('#mx2').onclick=closeModal;
   $('#copyNo').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText('#'+no):Promise.reject()).then(()=>toast('اتنسخ ✓'),()=>toast('رقم طلبك: #'+no))}};
-$('#waLink').href=`https://wa.me/${WA}?text=`+encodeURIComponent('أهلاً زَيّ، عندي استفسار');
+$('#waLink').href=`https://wa.me/${WA}?text=`+encodeURIComponent('أهلاً Double A، عندي استفسار');
 /* المعاينة السريعة */
 const modal=$('#modal');let size='M';
 function closeModal(){modal.classList.remove('on')}
@@ -122,7 +133,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();openCart(false)
 /* متابعة الطلب بالرقم (تظهر لما API يتفعّل) */
 if(!API){$('#trackNo').disabled=true;$('#trackForm button').disabled=true;$('#trackOut').textContent='قريبًا: المتابعة برقم الطلب هتشتغل هنا قريب. احتفظ برقم طلبك.'}
 if(API){
-  $('#trackForm').onsubmit=async e=>{e.preventDefault();let v=$('#trackNo').value.trim().toUpperCase().replace(/^#/,'');if(/^\d+$/.test(v))v='ZY-'+v;const out=$('#trackOut');out.textContent='جاري البحث...';
+  $('#trackForm').onsubmit=async e=>{e.preventDefault();let v=$('#trackNo').value.trim().toUpperCase().replace(/^#/,'');const out=$('#trackOut');out.textContent='جاري البحث...';
     try{const r=await (await fetch(API+'?no='+encodeURIComponent(v))).json();out.innerHTML=r&&r.found?`<b>طلب #${v}</b><br>الحالة: <span class="st">${r.status||'قيد المراجعة'}</span>${r.note?'<br>'+r.note:''}`:'مفيش طلب بالرقم ده. اتأكد من الرقم وحاول تاني.'}catch(err){out.textContent='حصلت مشكلة في الاتصال، حاول بعد شوية.'}}}
 /* لوك النهارده */
 $$('[data-hero]').forEach(i=>i.src=IMG[i.dataset.hero]);
